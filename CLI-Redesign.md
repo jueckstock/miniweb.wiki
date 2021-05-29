@@ -1,11 +1,48 @@
-# CLI Redesign
+# `miniweb` CLI
+The CLI must be simplified, with support for launching a SOCKS-proxied browser _removed_ into a separate, dedicated CLI tool.
 
-`miniweb` must provide a CLI for:
+Proposed usage:
 
-* running a `miniweb` server (SOCKS5 to handle DNS resolution and proxy-mapping, simple HTTP server for default/static content, reverse-HTTP proxying for external dev/app servers like `php -S` or `node` or `uvicorn` or whatever)
+```
+usage: miniweb [options] [ROOT (default=.)]
 
-  * "system" settings (per user system, not per content/project location): SOCKS/HTTP/HTTPS ports, mini-CA root cert/key
+Options:
 
-  * "miniroot" settings (per content/project location): handler configuration (static content, reverse-proxy content, timing/error modes)
+    -c CA_ROOT_DIR (default=~/.miniweb): where to find (or store, if creating the first time)
+                                         the miniCA root key/cert (and any cached per-domain keys/certs)
+                                         for terminating HTTPS
 
-* spawning a browser instance configured to use a particular `miniweb` server
+    -p SOCKS5_PORT (default=1080): the TCP port on which to serve SOCKS5 clients (i.e., the user's browser)
+
+Arguments:
+
+    ROOT (default=.): miniroot directory containing "minidomain" sub-directories
+
+MiniDomains:
+
+    A _minidomain_ directory represents a Web domain.  Its name must be a valid DNS name.
+    It contains one or both of
+
+        (1) a top-level `.miniweb` TOML file defining handler rules for various sub-paths
+
+        (2) a static HTTP webroot directory/file structure (default handler behavior)
+```
+
+The syntax and semantics of each minidomain's `.miniweb` file is the subject of [[Config-Redesign]].
+
+The old CLI allowed manual specification of the HTTP/HTTPS server ports to which the SOCKS proxy would redirect clients.
+This level of control is not essential.
+The new design should bind both the built-in HTTP and HTTPS server endpoints to ephemeral service ports and simply forward SOCKS clients to those (as always, just without letting the user pick what they are).
+
+The old CLI included optional flags that triggered the launch of a selected browser to open a selected URL via the `miniweb` SOCKS server.
+This ability (automatically configuring a browser to use a particular SOCKS server while opening a URL) is very useful, but it is not a core feature of the `miniweb` server and should not be cluttering up `miniweb`'s CLI.
+
+# SOCKS-Browser CLI
+
+The rather hacky open-URL-in-browser-configured-to-use-the-`miniweb`-SOCKS-server CLI features need to be refactored out into a separate CLI tool.
+
+Proposed usage:
+
+```
+usage: sockit [options] URL
+```
