@@ -28,7 +28,7 @@ MiniDomains:
         (2) a static HTTP webroot directory/file structure (default handler behavior)
 ```
 
-The syntax and semantics of each minidomain's `.miniweb` file is the subject of [[Config-Redesign]].
+The syntax and semantics of each minidomain's `.miniweb` file is the subject of [[Config Redesign]].
 
 The old CLI allowed manual specification of the HTTP/HTTPS server ports to which the SOCKS proxy would redirect clients.
 This level of control is not essential.
@@ -41,8 +41,29 @@ This ability (automatically configuring a browser to use a particular SOCKS serv
 
 The rather hacky open-URL-in-browser-configured-to-use-the-`miniweb`-SOCKS-server CLI features need to be refactored out into a separate CLI tool.
 
+Brief looking around (e.g., at the Python stdlib's `webbrowser` [module](https://docs.python.org/3/library/webbrowser.html)) indicates browser-launching is a non-trivial endeavor, especially to get beyond just "open this URL in some default browser" but actually specifying things like new-tab vs. new-window (let alone SOCKS settings).
+
+Might want to see about enhancing an existing library (like Python's `webbrowser` stuff) and writing the launcher tool with that.
+
 Proposed usage:
 
 ```
-usage: sockit [options] URL
+usage: sockit [options] [ARGS] URL
+
+Options:
+
+    -p PORT (default=1080): SOCKS proxy port to use
+
+    [more TBD; selecting browser type/executable? options for temporary user profile? etc.]
+
+ARGS:
+    
+    All non-option arguments prior to the last (i.e., URL) are passed as-is
+    as extra CLI arguments to the browser invocation.
+
+URL:
+
+    The URL to launch
+
 ```
+
